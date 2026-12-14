@@ -17,6 +17,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - name: Pull the documented tag and pinned index without signing in
         env:
           IMAGE: ghcr.io/blyx-programming-language/blyx
@@ -31,3 +33,12 @@ jobs:
           printf '%s\n' 'fn main() { println!(6 * 7); }' > example.blyx
           chmod 644 example.blyx
           docker run --rm --network none -v "$PWD/example.blyx:/workspace/example.blyx:ro" "$IMAGE@$DIGEST" run example.blyx | grep -Fx 42
+
+      - name: Compare the portable tutorial with all twenty expected lines
+        env:
+          IMAGE: ghcr.io/blyx-programming-language/blyx@sha256:346309144f75723f20882d9fa95562babbed78ce96c91ae637c8e38f530fa735
+        run: |
+          set -euo pipefail
+          cd packaging/container
+          docker run --rm --network none -v "$PWD/portable.blyx:/workspace/portable.blyx:ro" "$IMAGE" run portable.blyx > actual.txt
+          diff -u expected.txt actual.txt

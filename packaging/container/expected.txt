@@ -1,0 +1,20 @@
+689
+true
+true
+7
+31
+ready
+60
+4
+4
+sentinel
+zero
+high
+normal
+4
+3
+20
+Hello, Blyx!	!
+1000
+/
+42

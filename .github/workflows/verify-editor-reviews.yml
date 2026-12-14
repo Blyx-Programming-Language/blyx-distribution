@@ -1,0 +1,67 @@
+name: Verify submitted Blyx integrations
+on:
+  push:
+    branches: [codex/blyx-review-verification]
+    paths: [.github/workflows/verify-editor-reviews.yml]
+permissions: {}
+jobs:
+  helix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      HELIX_DISABLE_AUTO_GRAMMAR_BUILD: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - name: Load the proposed Helix change and its pinned grammar
+        run: |
+          set -euo pipefail
+          curl --fail -sSL --retry 2 https://codeload.github.com/Rahulchaube1/helix/tar.gz/067947f76bd723e2ae68c346f3453b6074fe8972 | tar -xz --strip-components=1
+          mkdir -p runtime/grammars "$RUNNER_TEMP/grammar"
+          rev=1f287ec1ead24a95b345c01ff8ba38f354b072c5
+          grep -F "$rev" languages.toml
+          curl --fail -sSL --retry 2 "https://codeload.github.com/Blyx-Programming-Language/tree-sitter-blyx/tar.gz/$rev" | tar -xz --strip-components=1 -C "$RUNNER_TEMP/grammar"
+          src="$RUNNER_TEMP/grammar/src"
+          gcc -O2 -fPIC -shared -I"$src" "$src/parser.c" "$src/scanner.c" -o runtime/grammars/blyx.so
+          nm -D runtime/grammars/blyx.so | grep ' T tree_sitter_blyx$'
+          echo "HELIX_RUNTIME=$PWD/runtime" >> "$GITHUB_ENV"
+      - name: Compile Helix and verify the shipped queries
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo build --locked --quiet -p xtask
+          cargo xtask query-check blyx
+      - name: Compare the submitted table with the Helix documentation generator
+        run: |
+          set -euo pipefail
+          table=book/src/generated/lang-support.md
+          cp "$table" "$RUNNER_TEMP/submitted.md"
+          cargo xtask docgen
+          grep -F '| blyx |' "$table"
+          diff -u "$RUNNER_TEMP/submitted.md" "$table"
+  ohcount:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - name: Prepare the proposed Ohcount parser and build tools
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y libpcre3-dev libmagic-dev gperf gcc ragel swig ruby
+          curl --fail -sSL --retry 2 https://codeload.github.com/Rahulchaube1/ohcount/tar.gz/9e8fa3630ee1979cf5613823e118cab5b9a8292d | tar -xz --strip-components=1
+      - name: Build and run upstream tests
+        run: |
+          set -euo pipefail
+          ./build ohcount
+          ./build tests | tee "$RUNNER_TEMP/suite"
+          grep -F 'ALL TESTS PASSED' "$RUNNER_TEMP/suite"
+      - name: Check physical lines including a closing quote on its own line
+        run: |
+          set -euo pipefail
+          printf 'let s = "first\nsecond";\n' > "$RUNNER_TEMP/multiline.blyx"
+          printf 'let s = "first\n";\n' > "$RUNNER_TEMP/closing.blyx"
+          for f in multiline closing; do
+            ./bin/ohcount "$RUNNER_TEMP/$f.blyx" | tee "$RUNNER_TEMP/result"
+            awk 'tolower($1)=="blyx" && $2==1 && $3==2 && $4==0 && $5==0 {ok=1} END {exit !ok}' "$RUNNER_TEMP/result"
+          done

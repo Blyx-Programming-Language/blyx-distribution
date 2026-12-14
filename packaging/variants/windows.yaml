@@ -1,0 +1,3 @@
+rust_compiler: [rust]
+c_compiler: [vs]
+c_stdlib: [vs]

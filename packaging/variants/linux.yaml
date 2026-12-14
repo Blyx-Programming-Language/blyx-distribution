@@ -1,0 +1,4 @@
+rust_compiler: [rust]
+c_compiler: [gcc]
+c_stdlib: [sysroot]
+c_stdlib_version: ["2.17"]

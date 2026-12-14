@@ -1,0 +1,4 @@
+rust_compiler: [rust]
+c_compiler: [clang]
+c_stdlib: [macosx_deployment_target]
+c_stdlib_version: ["11.0"]

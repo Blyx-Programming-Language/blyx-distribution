@@ -23,7 +23,7 @@ The release workflow selects the Linux architectures present in the source relea
 
 ## Source builds for Conda
 
-[The recipe](packaging/conda/recipe.yaml) builds the hosted `blyx` and `blyxc` tools from the official crate and locked dependencies. To try a local build with rattler-build, run `rattler-build build -r packaging/conda/recipe.yaml -c conda-forge`. This recipe does not include the separate self-hosted compiler binary. Check the [build results](https://github.com/Blyx-Programming-Language/blyx-distribution/actions/workflows/source-distribution.yml) before relying on a platform.
+[The recipe](packaging/conda/recipe.yaml) builds the hosted `blyx` and `blyxc` tools from the official crate and locked dependencies. To try a local build with rattler-build, run `rattler-build build -r packaging/conda/recipe.yaml -c conda-forge -m packaging/variants/linux.yaml` on Linux. For other platforms select `macos.yaml` or `windows.yaml`. This recipe does not include the separate self-hosted compiler binary. Check the [build results](https://github.com/Blyx-Programming-Language/blyx-distribution/actions/workflows/source-distribution.yml) before relying on a platform.
 
 ## Native disassembly
 

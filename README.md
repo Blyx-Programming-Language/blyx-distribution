@@ -19,7 +19,9 @@ With Nixpkgs available, run `nix-build -E 'with import <nixpkgs> {}; callPackage
 
 ## Containers
 
-The release workflow selects the Linux architectures present in the source release's checksum manifest. Each image builds and runs a small Blyx program and verifies the packaged Nest client. Published versioned images are listed in [GitHub Packages](https://github.com/orgs/Blyx-lang-space/packages). [Canonical releases and SHA-256 manifests](https://github.com/Rahulchaube1/blyxxxx/releases)
+Run `docker run --rm ghcr.io/blyx-programming-language/blyx:0.6.0 --version`. [Check the public image tests](https://github.com/Blyx-Programming-Language/blyx-distribution/actions/workflows/check-container.yml) for Linux x64 and ARM64.
+
+The release workflow selects the Linux architectures present in the source release's checksum manifest. Each image builds and runs a small Blyx program and verifies the packaged Nest client. Published versioned images are listed in [GitHub Packages](https://github.com/orgs/Blyx-Programming-Language/packages). [Canonical releases and SHA-256 manifests](https://github.com/Rahulchaube1/blyxxxx/releases)
 
 ## Source builds for Conda
 

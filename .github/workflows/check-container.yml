@@ -1,0 +1,33 @@
+name: Check public Blyx container
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/check-container.yml'
+      - '.github/workflows/container-download.yml'
+      - 'packaging/container/**'
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - name: Pull the documented tag and pinned index without signing in
+        env:
+          IMAGE: ghcr.io/blyx-programming-language/blyx
+          DIGEST: sha256:346309144f75723f20882d9fa95562babbed78ce96c91ae637c8e38f530fa735
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG=$(mktemp -d)
+          docker pull "$IMAGE:0.6.0"
+          docker pull "$IMAGE@$DIGEST"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE:0.6.0")" = "$(docker image inspect --format '{{.Id}}' "$IMAGE@$DIGEST")"
+          docker run --rm --network none "$IMAGE:0.6.0" --version | grep -Fx 'blyxc 0.6.0'
+          printf '%s\n' 'fn main() { println!(6 * 7); }' > example.blyx
+          chmod 644 example.blyx
+          docker run --rm --network none -v "$PWD/example.blyx:/workspace/example.blyx:ro" "$IMAGE@$DIGEST" run example.blyx | grep -Fx 42

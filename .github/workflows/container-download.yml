@@ -19,8 +19,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api orgs/Blyx-lang-space/packages/container/blyx --jq '{visibility,created_at,repository:.repository.full_name}'
-          gh api orgs/Blyx-lang-space/packages/container/blyx/versions --jq '.[] | [.created_at,.metadata.container.tags] | @json'
+          gh api orgs/Blyx-Programming-Language/packages/container/blyx --jq '{visibility,created_at,repository:.repository.full_name}'
+          gh api orgs/Blyx-Programming-Language/packages/container/blyx/versions --jq '.[] | [.created_at,.metadata.container.tags] | @json'
       - name: Verify and export the Linux images
         env:
           IMAGE_VERSION: ${{ inputs.source_tag }}
@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           [[ "$IMAGE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
-          image="ghcr.io/blyx-lang-space/blyx:${IMAGE_VERSION#v}"
+          image="ghcr.io/blyx-programming-language/blyx:${IMAGE_VERSION#v}"
           mkdir downloads
           docker buildx imagetools inspect "$image" --raw > downloads/oci-index.json
           jq -er '.manifests[] | select(.platform.os == "linux") | .platform.architecture' downloads/oci-index.json > "$RUNNER_TEMP/arches"

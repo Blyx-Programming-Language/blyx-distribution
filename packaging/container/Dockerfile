@@ -26,7 +26,7 @@ RUN set -eu; \
     /opt/nest/nest --help >/dev/null; test -f /opt/nest/libexec/nest/publish.py
 
 FROM system
-LABEL org.opencontainers.image.source="https://github.com/Blyx-lang-space/blyx-distribution"
+LABEL org.opencontainers.image.source="https://github.com/Blyx-Programming-Language/blyx-distribution"
 COPY --from=download /opt/blyx /opt/blyx
 COPY --from=download /opt/nest /opt/nest
 ENV PATH="/opt/blyx:/opt/nest:${PATH}"

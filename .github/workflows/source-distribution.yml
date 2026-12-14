@@ -1,0 +1,40 @@
+name: Test compiler integrations
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'packaging/conda/**'
+      - 'packaging/compiler-explorer/**'
+      - '.github/workflows/source-distribution.yml'
+permissions:
+  contents: read
+jobs:
+  conda:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with: { run-install: false }
+      - run: pixi exec --spec rattler-build rattler-build build -r packaging/conda/recipe.yaml -c conda-forge
+  disassembly:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: |
+          export ASDF_INSTALL_TYPE=version ASDF_INSTALL_VERSION=0.6.0 ASDF_INSTALL_PATH="$RUNNER_TEMP/blyx"
+          bin/install
+          export PATH="$ASDF_INSTALL_PATH:$PATH"
+          cd packaging/compiler-explorer
+          bash inspect.sh square.blyx > square.asm
+          grep -w imul square.asm
+          echo 'fn main( {' > broken.blyx
+          if bash inspect.sh broken.blyx 2> diagnostics; then exit 1; fi
+          grep -F 'input.blyx:1:10: error[E0001]' diagnostics

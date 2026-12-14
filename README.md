@@ -5,7 +5,7 @@ Platform packaging for the [Blyx Programming Language](https://www.blyx-lang.spa
 ## asdf and mise
 
 ```sh
-asdf plugin add blyx https://github.com/Blyx-lang-space/blyx-distribution.git
+asdf plugin add blyx https://github.com/Blyx-Programming-Language/blyx-distribution.git
 asdf install blyx 0.6.0
 asdf set blyx 0.6.0
 blyxc --version
@@ -20,3 +20,11 @@ With Nixpkgs available, run `nix-build -E 'with import <nixpkgs> {}; callPackage
 ## Containers
 
 The release workflow selects the Linux architectures present in the source release's checksum manifest. Each image builds and runs a small Blyx program and verifies the packaged Nest client. Published versioned images are listed in [GitHub Packages](https://github.com/orgs/Blyx-lang-space/packages). [Canonical releases and SHA-256 manifests](https://github.com/Rahulchaube1/blyxxxx/releases)
+
+## Source builds for Conda
+
+[The recipe](packaging/conda/recipe.yaml) builds the hosted `blyx` and `blyxc` tools from the official crate and locked dependencies. To try a local build with rattler-build, run `rattler-build build -r packaging/conda/recipe.yaml -c conda-forge`. This recipe does not include the separate self-hosted compiler binary. Check the [build results](https://github.com/Blyx-Programming-Language/blyx-distribution/actions/workflows/source-distribution.yml) before relying on a platform.
+
+## Native disassembly
+
+[Inspect the machine code of a small example](packaging/compiler-explorer) on Linux x86-64. The test also checks that a malformed declaration reports its line and column.
